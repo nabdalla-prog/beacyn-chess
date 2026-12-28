@@ -2,6 +2,7 @@
 import { getKv, setKv } from '../storage/db'
 import type { PuzzleResult } from '../coach/skills'
 import { isClean, newCard, qualityOf, reviewCard, type Attempt, type Card } from './srs'
+import type { CustomLine } from './courses'
 import { dayKey, markProgress, type DailyPlan } from './plan'
 import { nextPuzzleRating, type TrainPuzzle } from './puzzles'
 
@@ -18,6 +19,10 @@ export interface TrainingState {
   plan: DailyPlan | null
   /** Spaced-repetition cards for opening lines, keyed by line id. */
   openingCards: Record<string, Card>
+  /** Opening lines the user added. */
+  customLines: CustomLine[]
+  /** Best results in the training-path games, keyed "<course>:<step>". */
+  openingBests: Record<string, number>
   /** Lessons finished. */
   lessonsDone: string[]
   /** When each lesson was finished (added in M7; older lessons have no date). */
@@ -49,6 +54,8 @@ export const emptyTraining = (): TrainingState => ({
   seen: [],
   plan: null,
   openingCards: {},
+  customLines: [],
+  openingBests: {},
   lessonsDone: [],
   lessonsAt: {},
   drills: [],
@@ -86,12 +93,21 @@ export function applyAttempt(s: TrainingState, p: TrainPuzzle, a: Attempt, now: 
   return markActive({ ...s, results, cards, rating, seen, plan }, now)
 }
 
-/** After drilling an opening line: schedule it (SM-2). No mistakes = 5, one = 2 (relearn), more = 1. */
+/**
+ * After drilling an opening line: schedule it (SM-2). No mistakes = 5, one = 2 (relearn), more = 1.
+ * A clean run before the line is due is extra practice: it doesn't push the next review further away.
+ */
 export function applyOpeningDrill(s: TrainingState, lineId: string, mistakes: number, now: number): TrainingState {
   const card = s.openingCards[lineId] ?? newCard(lineId, now)
+  const next = mistakes === 0 && card.due > now ? card : null
   const quality = mistakes === 0 ? 5 : mistakes === 1 ? 2 : 1
   const plan = s.plan ? markProgress(s.plan, 'openings') : s.plan
-  return markActive({ ...s, openingCards: { ...s.openingCards, [lineId]: reviewCard(card, quality, now) }, plan }, now)
+  return markActive({ ...s, openingCards: { ...s.openingCards, [lineId]: next ?? reviewCard(card, quality, now) }, plan }, now)
+}
+
+/** Keeps the best result of a training-path game (position quiz, clock, surprise). */
+export function recordOpeningBest(s: TrainingState, key: string, score: number, now: number): TrainingState {
+  return markActive({ ...s, openingBests: { ...s.openingBests, [key]: Math.max(score, s.openingBests[key] ?? 0) } }, now)
 }
 
 export function completeLesson(s: TrainingState, id: string, now = Date.now()): TrainingState {

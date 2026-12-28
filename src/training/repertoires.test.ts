@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
-import { identifyOpening, makeBook } from '../coach/openings'
+import { epd, identifyOpening, makeBook } from '../coach/openings'
 import { REPERTOIRES } from './repertoires'
 
 const book = makeBook(JSON.parse(readFileSync(new URL('../../public/openings.json', import.meta.url), 'utf8')))
@@ -26,5 +26,26 @@ describe('opening repertoires', () => {
         }
       })
     }
+  }
+
+  it('gives every line its own id', () => {
+    const ids = REPERTOIRES.flatMap((r) => r.lines.map((l) => l.id))
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  for (const rep of REPERTOIRES) {
+    it(`${rep.name}: teaches one answer per position`, () => {
+      const answers = new Map<string, string>()
+      for (const line of rep.lines) {
+        const c = new Chess()
+        line.moves.forEach((san, i) => {
+          const pos = epd(c.fen())
+          c.move(san)
+          if ((i % 2 === 0) !== (rep.color === 'w')) return
+          expect(answers.get(pos) ?? san, `${line.name}, ply ${i}`).toBe(san)
+          answers.set(pos, san)
+        })
+      }
+    })
   }
 })

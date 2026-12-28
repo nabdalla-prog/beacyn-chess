@@ -40,24 +40,6 @@ test('a lesson: concept, exercises (wrong then right), quiz, marked done', async
   await expect(page.getByRole('link', { name: /Forks.*\(done\)/ })).toBeVisible()
 })
 
-test('opening trainer: play the Italian, one slip is corrected with an arrow', async ({ page }) => {
-  await page.goto('./#/learn/opening/italian')
-  const card = page.getByTestId('opening-card')
-  await expect(card).toContainText('Play the first move of the Italian Game')
-  await move(page, 'd2d4') // wrong first move
-  await expect(card).toContainText('The line plays e4')
-  await move(page, 'e2e4')
-  await expect(card).toContainText('Take the centre')
-  // Opponent replies by itself; continue with the line until it ends.
-  const line = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'c2c3', 'g8f6', 'd2d3', 'd7d6', 'e1g1', 'e8g8']
-  for (let i = 2; i < line.length; i += 2) {
-    // Wait for the opponent's reply to land before moving.
-    await expect(card.getByRole('list', { name: 'Moves so far' }).locator('li')).toHaveCount(i, { timeout: 5000 })
-    await move(page, line[i])
-  }
-  await expect(card).toContainText('Line complete with 1 slip')
-})
-
 test('endgame drill: catch the pawn (rule of the square) and hold the draw', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('./#/learn/endgame/square')

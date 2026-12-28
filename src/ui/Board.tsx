@@ -66,6 +66,9 @@ export function Board(props: BoardProps) {
   useEffect(() => {
     if (!el.current) return
     api.current = Chessground(el.current, {
+      // Start on the real position, so a new board doesn't slide its pieces over from the opening setup.
+      fen: props.fen,
+      orientation: props.orientation,
       animation: { duration: reducedMotion() ? 0 : 220 },
       premovable: { enabled: false },
       drawable: { enabled: true, eraseOnMovablePieceClick: true, brushes: BRUSHES as unknown as DrawBrushes },

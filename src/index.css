@@ -1894,3 +1894,227 @@ main a.small {
   color: var(--ink-accent);
   text-underline-offset: 2px;
 }
+
+/* ---------- openings ---------- */
+.openings {
+  display: grid;
+  gap: 1rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.openings h2,
+.openings p {
+  margin: 0;
+}
+.openings-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.openings-top > div:first-child {
+  display: grid;
+  gap: 0.35rem;
+  flex: 1 1 280px;
+}
+.openings-filter {
+  width: 100%;
+  max-width: 420px;
+}
+.back-link {
+  justify-self: start;
+}
+.course-grid,
+.course-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.course-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
+.course-grid li {
+  display: grid;
+}
+.course-card,
+.course-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.course-card {
+  padding: 0.75rem;
+}
+.course-card:hover {
+  border-color: var(--ink-accent);
+}
+.course-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.course-text .due-tag {
+  margin: 0;
+}
+.course-head .course-text {
+  gap: 0.6rem;
+}
+.course-lines .card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem 1rem;
+}
+.course-lines .course-text {
+  flex: 1 1 300px;
+}
+.line-san {
+  overflow-wrap: anywhere;
+}
+.cg-wrap.mini-board {
+  display: block;
+  position: relative;
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.mini-board cg-board {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mini-board piece {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  background-size: cover;
+}
+@media (min-width: 700px) {
+  .course-head .mini-board {
+    width: 160px;
+    height: 160px;
+  }
+}
+@media (max-width: 520px) {
+  .course-head {
+    align-items: flex-start;
+  }
+  /* Five nav links: they get their own row under the logo. */
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .topbar .brand {
+    margin-right: auto;
+  }
+  .topnav {
+    order: 3;
+    width: 100%;
+    margin: 0.2rem 0 0;
+    justify-content: space-between;
+  }
+  .topnav a {
+    padding: 0.3rem 0.4rem;
+  }
+}
+.drill-title {
+  font-size: 1.15rem;
+  margin: 0;
+}
+.drill-say {
+  display: grid;
+  gap: 0.5rem;
+  min-height: 4.5rem;
+  align-content: start;
+}
+.drill-moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.drill-moves:empty {
+  display: none;
+}
+.editor-form {
+  display: grid;
+  gap: 0.75rem;
+}
+.editor-form h2,
+.editor-form p {
+  margin: 0;
+}
+.text-input {
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  width: 100%;
+}
+.openings h3 {
+  margin: 0.25rem 0 0;
+}
+.path ol {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.path li {
+  display: grid;
+}
+.path-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem;
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+}
+.path li.path-step {
+  display: flex;
+}
+a.path-step:hover,
+button.path-step:hover {
+  border-color: var(--ink-accent);
+}
+.path-step.locked {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+.path-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.locked .path-num {
+  background: var(--surface-2);
+  color: var(--text);
+}

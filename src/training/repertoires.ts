@@ -2,6 +2,9 @@
 // test: every move is legal and the line reaches the opening the Lichess
 // opening data set names (see repertoires.test.ts), so names are never invented.
 
+import { EXTRA_LINES, MORE_REPERTOIRES } from './courseLines'
+import { EXTENDED_REPERTOIRES } from './courseLinesExtended'
+
 export interface RepLine {
   id: string
   name: string
@@ -21,7 +24,7 @@ export interface Repertoire {
   lines: RepLine[]
 }
 
-export const REPERTOIRES: Repertoire[] = [
+const FIRST_REPERTOIRES: Repertoire[] = [
   {
     id: 'italian',
     name: 'Italian Game',
@@ -183,4 +186,8 @@ export const REPERTOIRES: Repertoire[] = [
   },
 ]
 
-export const allLines = () => REPERTOIRES.flatMap((r) => r.lines.map((l) => ({ rep: r, line: l })))
+export const REPERTOIRES: Repertoire[] = [
+  ...FIRST_REPERTOIRES.map((r) => ({ ...r, lines: [...r.lines, ...(EXTRA_LINES[r.id] ?? [])] })),
+  ...MORE_REPERTOIRES,
+  ...EXTENDED_REPERTOIRES,
+]

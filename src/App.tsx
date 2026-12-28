@@ -8,6 +8,7 @@ import type { GameRecord } from './game/session'
 import { ImportPgn, RecentGames } from './ui/HomeExtras'
 import type { TrainRoute } from './ui/TrainView'
 import type { LearnRoute } from './ui/LearnView'
+import { parseOpeningsHash, type OpeningsRoute } from './training/courses'
 import { THEMES as PUZZLE_THEMES, type Theme } from './training/puzzles'
 import { SettingsIcon, ThemeIcon } from './ui/icons'
 import { applyBoardLook } from './ui/themes'
@@ -20,6 +21,7 @@ const ReviewView = lazy(() => import('./ui/ReviewView'))
 const SkillsView = lazy(() => import('./ui/SkillsView'))
 const TrainView = lazy(() => import('./ui/TrainView'))
 const LearnView = lazy(() => import('./ui/LearnView'))
+const OpeningsView = lazy(() => import('./ui/OpeningsView'))
 const WelcomeView = lazy(() => import('./ui/WelcomeView'))
 const SettingsView = lazy(() => import('./ui/SettingsView'))
 const ProgressView = lazy(() => import('./ui/ProgressView'))
@@ -27,6 +29,7 @@ const ProgressCard = lazy(() => import('./ui/ProgressView').then((m) => ({ defau
 
 type Route = { page: 'home' } | { page: 'skills' } | { page: 'review'; id: string; ply: number | null } | { page: 'train'; train: TrainRoute }
   | { page: 'learn'; learn: LearnRoute }
+  | { page: 'openings'; openings: OpeningsRoute }
   | { page: 'welcome' }
   | { page: 'settings' }
   | { page: 'progress' }
@@ -46,11 +49,13 @@ function useHashRoute(): Route {
   if (hash === '#/welcome') return { page: 'welcome' }
   if (hash === '#/settings') return { page: 'settings' }
   if (hash === '#/progress') return { page: 'progress' }
-  const l = /^#\/learn(?:\/(lesson|opening|endgame|vis)\/([\w-]+))?$/.exec(hash)
+  const o = parseOpeningsHash(hash)
+  if (o) return { page: 'openings', openings: o }
+  const l = /^#\/learn(?:\/(lesson|endgame|vis)\/([\w-]+))?$/.exec(hash)
   if (l) {
     if (!l[1]) return { page: 'learn', learn: { kind: 'home' } }
     if (l[1] === 'vis') return { page: 'learn', learn: { kind: 'vis', mode: l[2] === 'blindfold' ? 'blindfold' : 'squares' } }
-    return { page: 'learn', learn: { kind: l[1] as 'lesson' | 'opening' | 'endgame', id: l[2] } }
+    return { page: 'learn', learn: { kind: l[1] as 'lesson' | 'endgame', id: l[2] } }
   }
   const t = /^#\/train(?:\/(theme|puzzle)\/(\w+)(?:\/(\d)\/(\w+))?)?$/.exec(hash)
   if (t) {
@@ -147,6 +152,9 @@ export default function App() {
           <a href="#/learn" aria-current={route.page === 'learn' ? 'page' : undefined} onClick={() => (navigatedInApp = true)}>
             Learn
           </a>
+          <a href="#/openings" aria-current={route.page === 'openings' ? 'page' : undefined} onClick={() => (navigatedInApp = true)}>
+            Openings
+          </a>
           <a href="#/train" aria-current={route.page === 'train' ? 'page' : undefined} onClick={() => (navigatedInApp = true)}>
             Train
           </a>
@@ -187,6 +195,18 @@ export default function App() {
         ) : route.page === 'learn' ? (
           <Suspense fallback={<p className="muted center">Loading…</p>}>
             <LearnView key={JSON.stringify(route.learn)} route={route.learn} />
+          </Suspense>
+        ) : route.page === 'openings' ? (
+          <Suspense fallback={<p className="muted center">Loading…</p>}>
+            <OpeningsView
+              key={JSON.stringify(route.openings)}
+              route={route.openings}
+              gameInProgress={!!play.game && !play.game.result}
+              onPlayOn={(userColor, startFen) => {
+                play.start({ userColor, startFen, rating: play.profile.rating, timeControlIndex: 0 })
+                goHome()
+              }}
+            />
           </Suspense>
         ) : route.page === 'settings' ? (
           <Suspense fallback={<p className="muted center">Loading…</p>}>
