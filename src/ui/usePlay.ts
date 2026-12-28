@@ -232,11 +232,11 @@ export function usePlay() {
 
   // ---- user actions ----
   const start = useCallback(
-    (opts: { userColor: Color; rating: number; timeControlIndex: number }) => {
+    (opts: { userColor: Color; rating: number; timeControlIndex: number; startFen?: string }) => {
       opponentEngine().newGame()
       setEngineError(null)
       const tc = TIME_CONTROLS[opts.timeControlIndex]?.value ?? null
-      const g: GameRecord = { ...newGame({ userColor: opts.userColor, rating: opts.rating, timeControl: tc }), coachMode: settings.coachMode }
+      const g: GameRecord = { ...newGame({ userColor: opts.userColor, rating: opts.rating, timeControl: tc, startFen: opts.startFen }), coachMode: settings.coachMode }
       moveMetaRef.current = {}
       turnStarted.current = Date.now()
       setClock(tc ? startClock(tc, 'w', Date.now()) : null)

@@ -6,7 +6,7 @@ import { todaysPlan, dayKey, type PlanItem } from '../training/plan'
 import { bandOf, loadPool, loadTheme, ownMistakePuzzles, pickPuzzles, THEME_ITEM, THEME_LABEL, THEMES, type Theme, type TrainPuzzle } from '../training/puzzles'
 import { applyAttempt, loadTraining, saveTraining, type SrsEntry, type TrainingState } from '../training/store'
 import type { GameRecord } from '../game/session'
-import { REPERTOIRES } from '../training/repertoires'
+import { dueLines } from '../training/courses'
 import { listGames, loadProfile } from '../storage/db'
 
 interface Session {
@@ -44,7 +44,7 @@ export default function TrainView({ route, onPlay, onHome }: { route: TrainRoute
     const due = dueCards(Object.values(state.cards), now) as SrsEntry[]
     const events = [...games.flatMap(eventsFromGame), ...eventsFromPuzzles(state.results)]
     const weakest = weakestSkills(scoreSkills(events))
-    const dueOpenings = dueCards(Object.values(state.openingCards), now)
+    const dueOpenings = dueLines(state, now)
     const plan = todaysPlan(state.plan, { now, dueReviews: due.length, ownMistakes: ownOpen.length, weakest, dueOpenings: dueOpenings.length })
     const gamesToday = games.filter((g) => !g.imported && g.endedAt && dayKey(g.endedAt) === dayKey(now)).length
     return { ownOpen, due, plan, gamesToday, dueOpenings }
@@ -124,9 +124,7 @@ export default function TrainView({ route, onPlay, onHome }: { route: TrainRoute
   const startItem = (item: PlanItem) => {
     if (item.kind === 'game') return onPlay()
     if (item.kind === 'openings') {
-      const lineId = derived.dueOpenings[0]?.id
-      const rep = REPERTOIRES.find((r) => r.lines.some((l) => l.id === lineId)) ?? REPERTOIRES[0]
-      location.hash = `#/learn/opening/${rep.id}`
+      location.hash = '#/openings/review'
       return
     }
     if (item.kind === 'theme') return void startTheme(item.theme, item.target - item.done, item.id)

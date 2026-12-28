@@ -66,6 +66,9 @@ export function Board(props: BoardProps) {
   useEffect(() => {
     if (!el.current) return
     api.current = Chessground(el.current, {
+      // Start on the real position, so a new board doesn't slide its pieces over from the opening setup.
+      fen: props.fen,
+      orientation: props.orientation,
       animation: { duration: reducedMotion() ? 0 : 220 },
       premovable: { enabled: false },
       drawable: { enabled: true, eraseOnMovablePieceClick: true, brushes: BRUSHES as unknown as DrawBrushes },
@@ -178,6 +181,9 @@ export function Board(props: BoardProps) {
         if (interactive && !cursor && e.currentTarget.matches(':focus-visible')) setCursor((api.current?.state.selected ?? (props.movable === 'black' ? 'e7' : 'e2')) as Key)
       }}
       onBlur={() => setCursor(null)}
+      // Measure the board again before each tap: if the page moved since the last one, chessground
+      // would still use the old place and pick the wrong square.
+      onPointerDownCapture={() => api.current?.state.dom.bounds.clear()}
       onPointerDown={() => setCursor(null)}
     >
       <div ref={el} className="cg-host" aria-hidden="true" />

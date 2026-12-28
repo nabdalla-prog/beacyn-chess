@@ -1,18 +1,15 @@
 import { useState } from 'react'
 import { LESSONS, nextLesson, UNITS } from '../training/lessons'
-import { REPERTOIRES } from '../training/repertoires'
 import { DRILLS } from '../training/endgames'
-import { dueCards } from '../training/srs'
+import { dueLines } from '../training/courses'
 import { useTraining } from './useTraining'
 import { LessonView } from './LessonView'
-import { OpeningTrainer } from './OpeningTrainer'
 import { EndgameDrillView } from './EndgameDrillView'
 import { VisualizationView } from './VisualizationView'
 
 export type LearnRoute =
   | { kind: 'home' }
   | { kind: 'lesson'; id: string }
-  | { kind: 'opening'; id: string }
   | { kind: 'endgame'; id: string }
   | { kind: 'vis'; mode: 'squares' | 'blindfold' }
 
@@ -30,10 +27,6 @@ export default function LearnView({ route }: { route: LearnRoute }) {
     const lesson = LESSONS.find((l) => l.id === route.id)
     if (lesson) return <LessonView lesson={lesson} done={t.lessonsDone.includes(lesson.id)} update={update} onBack={back} />
   }
-  if (route.kind === 'opening') {
-    const rep = REPERTOIRES.find((r) => r.id === route.id)
-    if (rep) return <OpeningTrainer rep={rep} cards={t.openingCards} update={update} onBack={back} />
-  }
   if (route.kind === 'endgame') {
     const drill = DRILLS.find((d) => d.id === route.id)
     if (drill) return <EndgameDrillView drill={drill} onBack={back} update={update} />
@@ -41,10 +34,7 @@ export default function LearnView({ route }: { route: LearnRoute }) {
   if (route.kind === 'vis') return <VisualizationView mode={route.mode} onBack={back} />
 
   const next = nextLesson(t.lessonsDone)
-  const dueLines = (repId: string) => {
-    const ids = REPERTOIRES.find((r) => r.id === repId)!.lines.map((l) => l.id)
-    return dueCards(Object.values(t.openingCards).filter((c) => ids.includes(c.id)), now).length
-  }
+  const due = dueLines(t, now).length
 
   return (
     <div className="learn">
@@ -84,25 +74,14 @@ export default function LearnView({ route }: { route: LearnRoute }) {
       </section>
 
       <section className="card" aria-labelledby="openings-title">
-        <h2 id="openings-title">Opening trainer</h2>
-        <p className="small muted">Pick a repertoire and drill its lines on the board. Lines come back for review on a schedule.</p>
-        <ul className="rep-list">
-          {REPERTOIRES.map((r) => {
-            const due = dueLines(r.id)
-            return (
-              <li key={r.id}>
-                <a href={`#/learn/opening/${r.id}`} className="rep-link">
-                  <span className={`side-dot side-${r.color}`} aria-hidden="true" />
-                  <span>
-                    <strong>{r.name}</strong>
-                    <span className="small muted"> · as {r.color === 'w' ? 'White' : 'Black'} · {r.lines.length} line{r.lines.length === 1 ? '' : 's'}</span>
-                    {due > 0 && <span className="due-tag">{due} due</span>}
-                  </span>
-                </a>
-              </li>
-            )
-          })}
-        </ul>
+        <h2 id="openings-title">Openings</h2>
+        <p className="small muted">Openings have their own section: learn lines move by move, then review them on a schedule.</p>
+        <div className="row wrap">
+          <a className="small-btn accent link-btn" href="#/openings">
+            Go to Openings
+          </a>
+          {due > 0 && <span className="due-tag">{due} due</span>}
+        </div>
       </section>
 
       <section className="card" aria-labelledby="endgames-title">

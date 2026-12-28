@@ -9,6 +9,7 @@ import type { TacticTag } from '../coach/tactics'
 import type { Card } from '../training/srs'
 import type { DrillResult, SrsEntry, TrainingState } from '../training/store'
 import type { TrainPuzzle } from '../training/puzzles'
+import { MAX_CUSTOM_LINES, MAX_LINE_PLIES, type CustomLine } from '../training/courses'
 import type { PlanItem } from '../training/plan'
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS, type Profile, type Settings } from './db'
 import { BOARD_THEMES, PIECE_SETS } from '../ui/themes'
@@ -283,6 +284,24 @@ function planItem(v: U): PlanItem {
   return { ...base, kind }
 }
 
+/** An opening line the user added: every move must be legal and written the standard way. */
+function customLine(v: U): CustomLine {
+  const o = obj(v, 'opening line')
+  const moves = arr(o.moves, 'moves', MAX_LINE_PLIES).map((m) => str(m, 'san', 10))
+  if (!moves.length) fail('empty line')
+  const c = new Chess()
+  for (const san of moves) {
+    let played
+    try {
+      played = c.move(san)
+    } catch {
+      fail('illegal move')
+    }
+    if (played!.san !== san) fail('move notation')
+  }
+  return { id: str(o.id, 'line id', 40, /^own-[\w-]+$/), name: str(o.name, 'line name', 60), color: oneOf(o.color, COLORS, 'color'), moves }
+}
+
 function parseTraining(v: U, skipped: Map<string, number>): TrainingState {
   const o = obj(v, 'training')
   const plan = o.plan == null ? null : (() => {
@@ -315,6 +334,8 @@ function parseTraining(v: U, skipped: Map<string, number>): TrainingState {
     seen: each(arr(o.seen ?? [], 'seen', 4000), (s) => str(s, 'seen', 80), 'seen puzzles', skipped),
     plan,
     openingCards: keyed(o.openingCards ?? {}, 'opening reviews', 1000, card, skipped),
+    openingBests: keyed(o.openingBests ?? {}, 'opening records', 1000, (x) => int(x, 'record', 0, 10000), skipped),
+    customLines: [...new Map(each(arr(o.customLines ?? [], 'customLines', MAX_CUSTOM_LINES), customLine, 'opening lines', skipped).map((l) => [l.id, l])).values()],
     lessonsDone: each(arr(o.lessonsDone ?? [], 'lessonsDone', 200), (s) => str(s, 'lesson', 40, /^[\w-]+$/), 'lessons', skipped),
     lessonsAt: keyed(o.lessonsAt ?? {}, 'lesson dates', 200, (x) => TIME(x, 'lesson date'), skipped),
     drills: each(
@@ -419,6 +440,8 @@ export function mergeBackup(mine: BackupData, theirs: BackupData): BackupData {
       rating: t.rating ?? u.rating,
       seen: [...new Set([...u.seen, ...t.seen])].slice(-4000),
       openingCards: mergeKeyed(t.openingCards, u.openingCards, reviewedMore),
+      openingBests: mergeKeyed(t.openingBests, u.openingBests, Math.max),
+      customLines: byKey([...u.customLines, ...t.customLines], (l) => l.id).slice(-MAX_CUSTOM_LINES),
       lessonsDone: [...new Set([...t.lessonsDone, ...u.lessonsDone])],
       lessonsAt: mergeKeyed(t.lessonsAt, u.lessonsAt, Math.min),
       drills: byKey([...u.drills, ...t.drills], (d) => `${d.id}@${d.at}`).sort((a, b) => a.at - b.at).slice(-500),

@@ -59,8 +59,12 @@ and your three weakest areas, each with a real position from your games.
 Lichess database in 9 themes, matched to your rating; your own mistakes as
 puzzles; missed puzzles come back on a spaced-repetition schedule.
 
-**Learn** — 16 short lessons with board exercises, an opening trainer
-(5 repertoires), 8 endgame drills against the engine, visualization drills,
+**Openings** — 25 courses for White and Black, 97 lines with the idea behind
+each of your moves. Every course has a training path: learn a line with arrows,
+recall it, face surprise replies, spot the move, beat the clock, then play on in
+a coached game. Lines come back on a spaced-repetition schedule. Add your own lines on the board or from PGN.
+
+**Learn** — 16 short lessons with board exercises, 8 endgame drills against the engine, visualization drills,
 and a two-minute placement for new players.
 
 **Progress** — a day streak that a single missed day *freezes* instead of

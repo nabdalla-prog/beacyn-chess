@@ -42,6 +42,11 @@ for (const scheme of ['light', 'dark'] as const) {
       ['#/skills', page.getByRole('heading', { name: 'Your skills' }), 'skills'],
       ['#/train', page.getByRole('heading', { name: /Today/ }).first(), 'train'],
       ['#/learn', page.getByTestId('lessons'), 'learn'],
+      ['#/openings', page.getByTestId('openings'), 'openings'],
+      ['#/openings/course/ruy-lopez', page.getByTestId('course'), 'opening course'],
+      ['#/openings/course/ruy-lopez/learn', page.getByTestId('opening-card'), 'opening drill'],
+      ['#/openings/course/ruy-lopez/spot', page.getByText('Learn a line first'), 'opening step not open yet'],
+      ['#/openings/new', page.getByTestId('line-editor'), 'opening line editor'],
       ['#/learn/lesson/forks', page.getByTestId('lesson'), 'lesson'],
       ['#/learn/vis/squares', page.getByTestId('vis-squares'), 'visualization'],
       ['#/welcome', page.getByRole('main'), 'placement'],
@@ -69,9 +74,16 @@ test('play a whole move with the keyboard only, and hear it in words', async ({ 
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('ArrowUp')
   await expect(board).toContainText('e4, empty, you can move here')
+  // Keep everything that gets announced: the coach may answer before a single look at the text.
+  await page.getByTestId('announcer').evaluate((el) => {
+    const said: string[] = []
+    ;(window as unknown as { __said: string[] }).__said = said
+    new MutationObserver(() => said.push(el.textContent ?? '')).observe(el, { childList: true, characterData: true, subtree: true })
+  })
+  const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join('\n'))
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('move-list')).toContainText('e4')
-  await expect(page.getByTestId('announcer')).toContainText('You: White pawn to e4.')
+  await expect.poll(said).toContain('You: White pawn to e4.')
   // The coach replies and that is announced too.
-  await expect(page.getByTestId('announcer')).toContainText(/Coach: Black \w+ (to|takes)/, { timeout: 30_000 })
+  await expect.poll(said, { timeout: 30_000 }).toMatch(/Coach: Black \w+ (to|takes)/)
 })
