@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { waitForSaved } from './helpers'
 
 async function move(page: Page, uci: string, side: 'w' | 'b' = 'w') {
+  await page.locator('.board-wrap').scrollIntoViewIfNeeded() // on a phone the form can push it off screen
   for (const square of [uci.slice(0, 2), uci.slice(2, 4)]) {
     const box = (await page.locator('.board-wrap cg-board').boundingBox())!
     const sq = box.width / 8

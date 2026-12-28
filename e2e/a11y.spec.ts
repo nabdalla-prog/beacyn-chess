@@ -74,9 +74,16 @@ test('play a whole move with the keyboard only, and hear it in words', async ({ 
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('ArrowUp')
   await expect(board).toContainText('e4, empty, you can move here')
+  // Keep everything that gets announced: the coach may answer before a single look at the text.
+  await page.getByTestId('announcer').evaluate((el) => {
+    const said: string[] = []
+    ;(window as unknown as { __said: string[] }).__said = said
+    new MutationObserver(() => said.push(el.textContent ?? '')).observe(el, { childList: true, characterData: true, subtree: true })
+  })
+  const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join('\n'))
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('move-list')).toContainText('e4')
-  await expect(page.getByTestId('announcer')).toContainText('You: White pawn to e4.')
+  await expect.poll(said).toContain('You: White pawn to e4.')
   // The coach replies and that is announced too.
-  await expect(page.getByTestId('announcer')).toContainText(/Coach: Black \w+ (to|takes)/, { timeout: 30_000 })
+  await expect.poll(said, { timeout: 30_000 }).toMatch(/Coach: Black \w+ (to|takes)/)
 })

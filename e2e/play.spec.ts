@@ -34,6 +34,20 @@ test('play moves against the coach, take one back, and resign', async ({ page })
   await expect(page.getByTestId('status')).toContainText('Coach is now ≈')
 })
 
+test('a tap lands on the right square even if the page moved since the last one', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('radio', { name: 'White' }).click()
+  await page.getByRole('button', { name: 'Start game' }).click()
+  const board = page.locator('cg-board')
+  const sq = (await board.boundingBox())!.width / 8
+  await board.click({ position: { x: sq * 4.5, y: sq * 6.5 } })
+  await expect(page.locator('cg-board square.selected')).toHaveCount(1)
+  // Something above the board grows by two squares: no scroll or resize event tells the board.
+  await page.locator('main').evaluate((el, px) => (el.style.paddingTop = `${px}px`), sq * 2)
+  await board.click({ position: { x: sq * 4.5, y: sq * 4.5 } })
+  await expect(page.getByTestId('move-list')).toContainText('e4')
+})
+
 test('drag a piece on the board', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('radio', { name: 'White' }).click()

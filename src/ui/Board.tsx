@@ -181,6 +181,9 @@ export function Board(props: BoardProps) {
         if (interactive && !cursor && e.currentTarget.matches(':focus-visible')) setCursor((api.current?.state.selected ?? (props.movable === 'black' ? 'e7' : 'e2')) as Key)
       }}
       onBlur={() => setCursor(null)}
+      // Measure the board again before each tap: if the page moved since the last one, chessground
+      // would still use the old place and pick the wrong square.
+      onPointerDownCapture={() => api.current?.state.dom.bounds.clear()}
       onPointerDown={() => setCursor(null)}
     >
       <div ref={el} className="cg-host" aria-hidden="true" />
